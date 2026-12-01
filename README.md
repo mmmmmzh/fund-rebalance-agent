@@ -4,6 +4,28 @@
 
 > 本项目仅用于软件工程、教学和研究，不提供个性化投资建议，不承诺或预测实际收益，不连接交易账户，也不会自动申购、赎回或交易。界面中的“偏强、观察、偏弱、风险退出”均为研究标签，不是交易指令。
 
+## 一次周五候选复核
+
+以下是用内置合成数据运行 `weekly_screen` 的结果。5 只虚构基金进入观察池，前两项的示例评分为 0.95 和 0.93。规则允许本轮最多新增 2 项，两项都通过检查后，流程停在 `awaiting_approval`，研究池仍为空。
+
+![五个合成候选中两项送审，新增上限为二，硬性违规为零；演示选择批准后，审计记录最终状态为 approved。](docs/weekly-review-example.png)
+
+本次演示选择批准。研究池里随即出现 `900001` 和 `900002` 两条 `human_approved` 记录。`run_state.json` 同时保留了复核意见、风险检查结果和最终状态 `approved`。
+
+<details>
+<summary>在本地复核这条记录</summary>
+
+在刚完成下方安装的干净演示副本中，先运行第一条命令。可以在 `user_data/demo/` 查看观察池与研究池，再运行第二条，比较批准前后的内容。
+
+```powershell
+.\.venv\Scripts\fund-agent-workflow.exe run weekly_screen --scheduled-for "2025-03-28T20:00:00+08:00" --run-id weekly-demo-20250328
+.\.venv\Scripts\fund-agent-workflow.exe approve --run-id weekly-demo-20250328 --feedback "合成演示：同意加入研究池。"
+```
+
+观察池文件为 `candidate_watchlist.csv`，研究池为 `investable_universe.csv`。这次复核的审计记录在 `runs/weekly-demo-20250328/run_state.json`。
+
+</details>
+
 ## 公开版边界
 
 - 默认只运行确定性合成价格、虚构 ETF 标识和离线规则。
